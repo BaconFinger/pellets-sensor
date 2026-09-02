@@ -1,0 +1,31 @@
+// Renode platform description for the Nucleo-F401RE board.
+//
+// Extends Renode's generic STM32F4 SoC description (which models the
+// STM32F407/F405 peripheral set as its base memory map) with:
+//   * flash/SRAM sizes trimmed to match the real STM32F401RE (512K/96K),
+//   * the board's user LED and user button,
+//   * a Si7021 temperature & humidity sensor on I2C1 -- the example
+//     peripheral this project's firmware talks to (see
+//     app/include/app/si7021.hpp and firmware/src/main.cpp).
+//
+// This is the same pattern Renode's own bundled Nucleo board files use,
+// e.g. platforms/boards/nucleo_h753zi.repl.
+
+using "platforms/cpus/stm32f4.repl"
+
+sram:
+    size: 0x18000      // 96K
+
+flash:
+    size: 0x80000      // 512K
+
+led: Miscellaneous.LED @ gpioPortA 5
+
+userButton: Miscellaneous.Button @ gpioPortC 13
+    -> gpioPortC@13
+
+si7021: Sensors.SI70xx @ i2c1 0x40
+    model: Model.SI7021
+
+gpioPortA:
+    5 -> led@0

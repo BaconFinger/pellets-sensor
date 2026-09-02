@@ -1,0 +1,18 @@
+---
+# Applies to app/ and tests/ (hardware-independent, host-compiled code).
+# firmware/ pulls in vendored ST headers that aren't clang-tidy-clean, so it
+# is intentionally excluded via HeaderFilterRegex below.
+Checks: >
+  clang-diagnostic-*,
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  modernize-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -bugprone-easily-swappable-parameters
+WarningsAsErrors: ''
+HeaderFilterRegex: '(app|tests)/.*'
+FormatStyle: file

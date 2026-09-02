@@ -1,0 +1,39 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "firmware",
+      "displayName": "STM32F401RE firmware (arm-none-eabi cross-compile)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/firmware",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi-gcc.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "PELLETS_BUILD_FIRMWARE": "ON"
+      }
+    },
+    {
+      "name": "unit-tests",
+      "displayName": "Host unit tests (GoogleTest)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/unit-tests",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "PELLETS_BUILD_TESTS": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "firmware", "configurePreset": "firmware" },
+    { "name": "unit-tests", "configurePreset": "unit-tests" }
+  ],
+  "testPresets": [
+    {
+      "name": "unit-tests",
+      "configurePreset": "unit-tests",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error", "stopOnFailure": false }
+    }
+  ]
+}

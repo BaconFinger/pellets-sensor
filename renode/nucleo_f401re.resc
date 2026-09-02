@@ -1,0 +1,22 @@
+:name: Nucleo-F401RE pellets-sensor
+:description: Interactive Renode session for the pellets-sensor firmware.
+              Run with: renode renode/nucleo_f401re.resc
+
+using sysbus
+
+$name?="nucleo_f401re"
+mach create $name
+
+machine LoadPlatformDescription $ORIGIN/platforms/nucleo_f401re.repl
+
+$bin?=$ORIGIN/../build/firmware/firmware/pellets_sensor_firmware.elf
+sysbus LoadELF $bin
+
+showAnalyzer sysbus.usart2
+
+# Give the simulated sensor a plausible starting reading; change these live
+# from the Renode monitor with e.g. `sysbus.i2c1.si7021 Temperature 30`.
+sysbus.i2c1.si7021 Temperature 21.5
+sysbus.i2c1.si7021 Humidity 45.0
+
+start

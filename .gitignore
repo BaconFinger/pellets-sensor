@@ -1,0 +1,37 @@
+# Build output
+build/
+build-*/
+*.elf
+*.bin
+*.hex
+*.map
+
+# CMake FetchContent caches / IDE
+_deps/
+CMakeFiles/
+CMakeCache.txt
+CMakeUserPresets.json
+.cache/
+compile_commands.json
+
+# Editors
+.vscode/
+.idea/
+*.swp
+scratch/
+
+# OS
+.DS_Store
+
+# Renode test artifacts
+renode-results/
+*.pcap
+robot_output.xml
+report.html
+log.html
+output.xml
+snapshot.png
+
+# CI/CD (Temporary)
+.github
+.gitlab
