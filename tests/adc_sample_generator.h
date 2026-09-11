@@ -44,7 +44,7 @@ struct ADCSampleConfig {
 // Emulates the output of an N-bit SAR ADC sampling a mic front-end biased at
 // mid-supply. Produces either raw unsigned ADC codes [0, 2^bits - 1] (what
 // you'd actually read off a peripheral register) or DC-centered signed values.
-std::vector<int32_t> generate_adc_samples(const ADCSampleConfig& cfg) {
+inline std::vector<int32_t> generate_adc_samples(const ADCSampleConfig& cfg) {
     std::vector<int32_t> out(cfg.num_samples);
 
     const int32_t full_scale          = (1 << cfg.adc_bits) - 1;
@@ -100,7 +100,7 @@ std::vector<int32_t> generate_adc_samples(const ADCSampleConfig& cfg) {
 }
 
 // Convert raw ADC codes to normalized float for feeding the Goertzel routine.
-std::vector<float> to_normalized_float(const std::vector<int32_t>& raw, int adcBits, bool wasSigned) {
+inline std::vector<float> to_normalized_float(const std::vector<int32_t>& raw, int adcBits, bool wasSigned) {
     const double full_scale_amplitude = ((1 << adcBits) - 1) / 2.0;
     std::vector<float> out(raw.size());
     for (size_t i = 0; i < raw.size(); i++) {
@@ -110,10 +110,23 @@ std::vector<float> to_normalized_float(const std::vector<int32_t>& raw, int adcB
     return out;
 }
 
-std::vector<float> to_raw_float(const std::vector<int32_t>& raw) {
+inline std::vector<float> to_raw_float(const std::vector<int32_t>& raw) {
     std::vector<float> out(raw.size());
     for (size_t i = 0; i < raw.size(); i++)
         out[i] = static_cast<float>(raw[i]);
+    return out;
+}
+
+template <size_t N>
+inline std::array<float, N> to_array(const std::vector<float>& in) {
+    std::array<float, N> out = {};
+    for (size_t i = 0; i < N; i++) {
+        if (i >= in.size()) {
+            out[i] = 0.0f;
+            continue;
+        }
+        out[i] = in[i];
+    }
     return out;
 }
 

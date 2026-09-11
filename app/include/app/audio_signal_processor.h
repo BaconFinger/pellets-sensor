@@ -17,6 +17,10 @@ enum class AudioProcessingAlgorithm {
     FFT,
 };
 
+/// Config for audio signal processing.
+///
+/// @note If you change the target frequency, you may need to adjust the sample_rate and num_samples
+/// as otherwise the frequency might smear across bins.
 struct AudioProcessingConfig {
     double sample_rate     = 44100.0;
     int    num_samples       = 4096; // N
@@ -27,6 +31,7 @@ struct AudioProcessingConfig {
 
 class AudioSignalProcessor {
 public:
+    virtual ~AudioSignalProcessor() = default;
     virtual void set_target_frequency(double target_frequency) = 0;
     virtual void set_sample_rate(double sample_rate) = 0;
     virtual void set_num_samples(int num_samples) = 0;
@@ -44,7 +49,7 @@ public:
         , num_samples_(config.num_samples)
         , target_frequency_(config.target_frequency)
         , minimum_magnitude_(config.minimum_magnitude)
-        , logger_(config.logger)
+        , logger_(config.logger) // TODO: Refactor out into fluent method with_logging()
     {
         set_target_frequency(target_frequency_);
     };
@@ -60,7 +65,6 @@ public:
     void set_minimum_magnitude(const double minimum_magnitude) override { minimum_magnitude_ = minimum_magnitude; }
 
     bool target_found(const float* samples) override {
-        constexpr size_t N = 4; // To make it easier to template this class later
         auto target_magnitude = process_samples(samples, target_frequency_);
 
         // Early exit if the target isn't found in the samples.
@@ -100,14 +104,17 @@ protected:
     }
 
 private:
+    /// This cannot be easily made into a template parameter because of computing neighbor/harmonic frequencies
+    static constexpr size_t N = 4;
+
     double sample_rate_;
     int num_samples_;
     double minimum_magnitude_;
     const Logger* logger_ = nullptr;
 
     double target_frequency_;
-    std::array<double, 4> neighbor_frequencies_ = {};
-    std::array<double, 4> harmonic_frequencies_ = {};
+    std::array<double, N> neighbor_frequencies_ = {};
+    std::array<double, N> harmonic_frequencies_ = {};
 
     void compute_neighbor_frequencies(const double starting_frequency) {
         constexpr double difference_percent = 0.06; // about a semitone, doesn't need to be exact.
@@ -137,7 +144,6 @@ private:
     }
 
     // Put in a separate function because this calculation is going to require a lot of fine-tuning.
-    template<std::size_t N>
     bool is_neighbor_smeared(const double target_magnitude, const std::array<double, N>& neighbor_magnitudes) const {
         // The smear factor is the ratio of the target magnitude to any neighbor magnitude.
         // The higher the ratio, the more "pure" the sound is in the target bin.
@@ -160,7 +166,6 @@ private:
 
     // Put in a separate function because this calculation is going to require a lot of fine-tuning.
     // TODO: Combine with is_neighbor_smeared to a single function?
-    template<std::size_t N>
     bool is_harmonic_smeared(const double target_magnitude, const std::array<double, N>& harmonic_magnitudes) const {
         // The smear factor is the ratio of the target magnitude to any harmonic magnitude.
         // The higher the ratio, the more "pure" the sound is in the target bin.
