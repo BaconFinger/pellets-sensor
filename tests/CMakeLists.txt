@@ -22,6 +22,7 @@ add_executable(pellets_app_tests
     test_si7021.cpp
     test_goertzel.cpp
     adc_sample_generator.h
+    test_fuel_level_controller.cpp
 )
 
 target_link_libraries(pellets_app_tests PRIVATE

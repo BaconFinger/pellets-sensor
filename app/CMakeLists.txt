@@ -9,6 +9,7 @@ add_library(pellets_app STATIC
         include/app/goertzel.h
         include/app/audio_signal_processor.h
         include/app/logger.h
+        include/app/fuel_level_controller.h
 )
 
 target_include_directories(pellets_app PUBLIC
