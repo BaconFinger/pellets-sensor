@@ -1,6 +1,5 @@
 :name: Nucleo-F401RE pellets-sensor
-:description: Interactive Renode session for the pellets-sensor firmware.
-              Run with: renode renode/nucleo_f401re.resc
+:description: Interactive Renode session for the pellets-sensor firmware. Run with: renode renode/nucleo_f401re.resc
 
 using sysbus
 
