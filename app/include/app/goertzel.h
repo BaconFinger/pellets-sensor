@@ -6,6 +6,12 @@
 
 #include <cmath>
 
+// TODO: is it okay that I had to define this manually to build the firmware?
+#ifndef M_PI
+#define M_PI 3.14159265358979323846264338327950288
+#endif
+
+
 namespace goertzel {
 
 /// Computes the magnitude of the Goertzel filter at a given frequency.

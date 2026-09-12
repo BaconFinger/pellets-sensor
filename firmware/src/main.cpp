@@ -1,9 +1,10 @@
-#include "stm32f4xx_hal.h"
-
 #include <cstdio>
 
+#include "app/audio_signal_processor.h"
+#include "app/fuel_level_controller.h"
 #include "app/si7021.hpp"
 #include "stm32_i2c_bus.hpp"
+#include "stm32f4xx_hal.h"
 #include "uart_logger.hpp"
 
 // Board wiring (Nucleo-F401RE, Arduino-Uno-compatible header):
@@ -37,6 +38,27 @@ int main() {
     firmware::Stm32I2cBus i2c_bus(hi2c1);
     app::Si7021 sensor(i2c_bus);
 
+    constexpr auto target_frequency = 261.63;
+    constexpr auto num_samples = 4096;
+    constexpr auto sample_rate = 44100.0;
+
+    // build processor
+    app::AudioProcessingConfig asp_config;
+    asp_config.target_frequency = target_frequency;
+    asp_config.num_samples = num_samples;
+    asp_config.sample_rate = sample_rate;
+    asp_config.minimum_magnitude = 50000.0;
+
+    app::GoertzelAudioSignalProcessor processor(asp_config);
+
+    // build controller
+    constexpr auto controller_config = app::FuelLevelControllerConfig{
+        .num_samples = num_samples,
+        .sample_rate = sample_rate,
+        .batch_duration_ms = 300,
+    };
+    auto controller = app::FuelLevelController<controller_config>{processor};
+
     logger.WriteLine("pellets-sensor firmware booted");
 
     while (true) {
@@ -45,14 +67,17 @@ int main() {
         const auto temperature = sensor.ReadTemperatureCelsius();
         const auto humidity = sensor.ReadHumidityPercent();
 
-        char line[64];
-        if (temperature.has_value() && humidity.has_value()) {
-            std::snprintf(line, sizeof(line), "Temp: %.1f C, Humidity: %.1f %%",
-                          static_cast<double>(*temperature), static_cast<double>(*humidity));
-        } else {
-            std::snprintf(line, sizeof(line), "Si7021 read failed");
-        }
-        logger.WriteLine(line);
+        auto heartbeat = controller.heartbeat();
+        logger.WriteLine(heartbeat.data());
+
+        // char line[64];
+        // if (temperature.has_value() && humidity.has_value()) {
+        //     std::snprintf(line, sizeof(line), "Temp: %.1f C, Humidity: %.1f %%",
+        //                   static_cast<double>(*temperature), static_cast<double>(*humidity));
+        // } else {
+        //     std::snprintf(line, sizeof(line), "Si7021 read failed");
+        // }
+        // logger.WriteLine(line);
 
         HAL_Delay(1000);
     }

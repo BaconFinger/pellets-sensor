@@ -331,3 +331,35 @@ TEST(FuelLevelControllerTest, GetBatch_BoundsChecked) {
     ASSERT_EQ(std::nullopt, std::get<1>(oob));
 }
 
+/// There should be a heartbeat method on the controller which can be used for debugging purposes.
+TEST(FuelLevelControllerTest, Heartbeat) {
+    // Arrange
+    constexpr auto num_samples = 4096;
+    auto target_frequency = 261.63;
+
+    // base sample generation config
+    constexpr ADCSampleConfig base_cfg {.num_samples = num_samples};
+    auto other_cfg = base_cfg;
+    other_cfg.fundamental_hz = random_target_frequency(other_cfg.random_seed, target_frequency);
+
+    // create the controller
+    constexpr auto controller_config = app::FuelLevelControllerConfig{
+        .num_samples = num_samples,
+        .sample_rate = base_cfg.sample_rate_hz,
+        .batch_duration_ms = 300,
+    };
+    auto processor = default_processor(target_frequency);
+    auto controller = app::FuelLevelController<controller_config>{processor};
+
+    // Act
+    auto results = controller.heartbeat();
+
+    // Assert
+    std::string_view first = "from FuelLevelController";
+    std::string_view second = "from GoertzelAudioSignalProcessor";
+    auto first_search = std::ranges::search(results, first).begin();
+    auto second_search = std::ranges::search(results, second).begin();
+    ASSERT_TRUE(first_search != results.end());
+    ASSERT_TRUE(second_search != results.end());
+}
+

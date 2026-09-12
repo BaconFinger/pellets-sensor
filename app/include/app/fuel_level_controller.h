@@ -3,6 +3,7 @@
 //
 
 #pragma once
+#include "array_helper.h"
 #include "audio_signal_processor.h"
 
 namespace app {
@@ -75,6 +76,13 @@ public:
     /// Once current_batch reaches (this.TOTAL_BATCHES - 1), it will wrap back to 0.
     size_t current_batch() const {
         return current_batch_;
+    }
+
+    std::array<char, 128> heartbeat() const {
+        constexpr std::array<char, 64> message = {"from FuelLevelController. "};
+        const auto inner = processor_.heartbeat();
+
+        return array_concat_and_compress(message, inner);
     }
 
 private:

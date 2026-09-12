@@ -23,6 +23,7 @@ add_executable(pellets_app_tests
     test_goertzel.cpp
     adc_sample_generator.h
     test_fuel_level_controller.cpp
+        ../app/include/app/array_helper.h
 )
 
 target_link_libraries(pellets_app_tests PRIVATE

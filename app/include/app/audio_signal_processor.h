@@ -37,6 +37,7 @@ public:
     virtual void set_num_samples(int num_samples) = 0;
     virtual void set_minimum_magnitude(double minimum_magnitude) = 0;
     virtual bool target_found(const float* samples) = 0;
+    virtual std::array<char, 64> heartbeat() = 0;
 
 protected:
     virtual double process_samples(const float* samples, double frequency) const = 0;
@@ -96,6 +97,11 @@ public:
         if (is_harmonic_smeared(target_magnitude, harmonic_magnitudes)) return false;
 
         return true;
+    }
+
+    std::array<char, 64> heartbeat() override {
+        const std::array<char, 64> arr = {"from GoertzelAudioSignalProcessor. "};
+        return arr;
     }
 
 protected:
