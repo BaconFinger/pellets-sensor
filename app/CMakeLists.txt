@@ -11,6 +11,7 @@ add_library(pellets_app STATIC
         include/app/logger.h
         include/app/fuel_level_controller.h
         include/app/array_helper.h
+        include/app/analog_input.h
 )
 
 target_include_directories(pellets_app PUBLIC

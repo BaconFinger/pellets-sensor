@@ -64,6 +64,7 @@ target_compile_definitions(stm32f4xx_hal PUBLIC USE_HAL_DRIVER)
 add_executable(pellets_sensor_firmware
     src/main.cpp
     src/stm32_i2c_bus.cpp
+    src/stm32_adc_input.cpp
     src/uart_logger.cpp
     src/stm32f4xx_hal_msp.cpp
     src/stm32f4xx_it.cpp

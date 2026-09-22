@@ -16,6 +16,7 @@ extern "C" {
 #define HAL_PWR_MODULE_ENABLED
 #define HAL_I2C_MODULE_ENABLED
 #define HAL_UART_MODULE_ENABLED
+#define HAL_ADC_MODULE_ENABLED
 
 /* ########################## HSE/HSI Values adaptation ##################### */
 /* Nucleo-64 boards feed HSE from the on-board ST-LINK's 8 MHz MCO output;
@@ -97,6 +98,10 @@ extern "C" {
 
 #ifdef HAL_UART_MODULE_ENABLED
 #include "stm32f4xx_hal_uart.h"
+#endif
+
+#ifdef HAL_ADC_MODULE_ENABLED
+#include "stm32f4xx_hal_adc.h"
 #endif
 
 /* Exported macro ------------------------------------------------------------*/

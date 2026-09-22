@@ -18,11 +18,13 @@ namespace {
 
 I2C_HandleTypeDef hi2c1{};
 UART_HandleTypeDef huart2{};
+ADC_HandleTypeDef hadc1{};
 
 void SystemClock_Config();
 void GPIO_Init();
 void USART2_Init();
 void I2C1_Init();
+void ADC1_Init();
 [[noreturn]] void Error_Handler();
 
 }  // namespace
@@ -33,6 +35,7 @@ int main() {
     GPIO_Init();
     USART2_Init();
     I2C1_Init();
+    ADC1_Init();
 
     firmware::UartLogger logger(huart2);
     firmware::Stm32I2cBus i2c_bus(hi2c1);
@@ -157,6 +160,28 @@ void I2C1_Init() {
     hi2c1.Init.GeneralCallMode = I2C_GENERALCALL_DISABLE;
     hi2c1.Init.NoStretchMode = I2C_NOSTRETCH_DISABLE;
     if (HAL_I2C_Init(&hi2c1) != HAL_OK) {
+        Error_Handler();
+    }
+}
+
+void ADC1_Init() {
+    hadc1.Instance = ADC1;
+    hadc1.Init.Resolution = ADC_RESOLUTION_12B;
+    hadc1.Init.ContinuousConvMode = DISABLE;
+    hadc1.Init.DiscontinuousConvMode = DISABLE;
+    hadc1.Init.ScanConvMode = DISABLE;
+    hadc1.Init.ExternalTrigConv = ADC_SOFTWARE_START;
+    hadc1.Init.NbrOfConversion = 1;
+
+    if (HAL_ADC_Init(&hadc1) != HAL_OK) {
+        Error_Handler();
+    }
+
+    ADC_ChannelConfTypeDef channel_config{};
+    channel_config.Channel = ADC_CHANNEL_0;  // PA0
+    channel_config.Rank = 1;
+    channel_config.SamplingTime = ADC_SAMPLETIME_15CYCLES;
+    if (HAL_ADC_ConfigChannel(&hadc1, &channel_config) != HAL_OK) {
         Error_Handler();
     }
 }
