@@ -96,10 +96,14 @@ private:
 
     const Logger* logger_ = nullptr;
 
-    void log(const char* message) const {
-        if (logger_) {
-            logger_->WriteLine(message);
-        }
+    template <typename... Args>
+    void log(std::format_string<Args...> fmt, Args&&... args) const {
+        if (logger_ == nullptr) return;
+
+        char buf[64]; // Reminder: the last char will be '\0', so this is only 63 characters.
+        auto res = std::format_to_n(buf, sizeof(buf) - 1, fmt, std::forward<Args>(args)...);
+        *res.out = '\0';
+        logger_->WriteLine(buf);
     }
 };
 
